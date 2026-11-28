@@ -344,7 +344,7 @@ class _WallpaperState extends State<WallpaperTool> {
         min: 0.2,
         max: 3,
         divisions: 14,
-        label: '×${_speed.toStringAsFixed(1)}',
+        label: '×${_speed.toStringAsFixed(1).dec}',
         onChanged: (v) => setState(() => _speed = v),
         onChangeEnd: (_) => _save(),
       ),

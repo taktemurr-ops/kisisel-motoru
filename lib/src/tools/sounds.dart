@@ -89,7 +89,7 @@ class _SoundPackState extends State<SoundPackTool> {
           ),
           Row(children: [
             Expanded(child: Text(L(t, 'speed'))),
-            Text('×${_tempo.toStringAsFixed(2)}', style: const TextStyle(fontWeight: FontWeight.w800)),
+            Text('×${_tempo.toStringAsFixed(2).dec}', style: const TextStyle(fontWeight: FontWeight.w800)),
           ]),
           Slider(value: _tempo, min: 0.5, max: 2, divisions: 6, onChanged: (v) => setState(() => _tempo = v)),
         ]),

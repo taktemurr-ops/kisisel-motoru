@@ -294,7 +294,7 @@ class _PaletteState extends State<PaletteTool> {
             for (var i = 0; i < 5; i++) _dot(i, _bg, (v) => setState(() => _bg = v)),
           ]),
           const SizedBox(height: 8),
-          Text('${ratio.toStringAsFixed(2)} : 1   ·   ${wcagLevel(ratio)}',
+          Text('${ratio.toStringAsFixed(2).dec} : 1   ·   ${wcagLevel(ratio)}',
               style: const TextStyle(fontSize: 22, fontWeight: FontWeight.w900)),
           const SizedBox(height: 4),
           Text(L(t, 'contrast_note'), textAlign: TextAlign.center, style: const TextStyle(color: Colors.white60, fontSize: 13)),
