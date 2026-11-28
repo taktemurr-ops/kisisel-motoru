@@ -276,24 +276,23 @@ class _IconPackState extends State<IconPackTool> {
     if (png != null && mounted) await saveBytesAs(context, t, iconFileName(key, _shape, _palette), png);
   }
 
+  /// Tüm simgeler tek ZIP dosyası olarak sistemin "Farklı kaydet"
+  /// penceresiyle kaydedilir (uygulama klasörü Android'de kullanıcıya
+  /// görünmediği için tek tek oraya yazmak işe yaramıyordu).
   Future<void> _all() async {
     setState(() => _busy = true);
-    String? dir;
-    var n = 0;
+    final files = <(String, List<int>)>[];
     for (final k in kIconKeys) {
       final png = await renderIconPng(k, _shape, kPalettes[_palette]);
-      if (png == null) continue;
-      final path = await Exporter.saveBytes(iconFileName(k, _shape, _palette), png);
-      if (path != null) {
-        n++;
-        dir = path.substring(0, path.lastIndexOf(RegExp(r'[/\\]')));
-      }
+      if (png != null) files.add((iconFileName(k, _shape, _palette), png));
     }
     if (!mounted) return;
     setState(() => _busy = false);
-    ScaffoldMessenger.maybeOf(context)?.showSnackBar(SnackBar(
-      content: Text(n == 0 ? L(t, 'save_failed') : '${L(t, 'saved_to')} $dir ($n)'),
-    ));
+    if (files.isEmpty) {
+      ScaffoldMessenger.maybeOf(context)?.showSnackBar(SnackBar(content: Text(L(t, 'save_failed'))));
+      return;
+    }
+    await saveBytesAs(context, t, 'icons_${_shape}_p$_palette.zip', Uint8List.fromList(storedZip(files)));
   }
 
   @override

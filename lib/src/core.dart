@@ -2,6 +2,7 @@
 /// ses sentezi (WAV), renk paletleri, ekran yanığı koruması ve geri sayım.
 library;
 
+import 'dart:convert';
 import 'dart:math' as math;
 import 'dart:typed_data';
 
@@ -199,3 +200,78 @@ const List<String> kIconShapes = ['circle', 'squircle', 'square', 'none'];
 
 /// Dosya adı (ASCII): ikon_bicim_palet.png
 String iconFileName(String key, String shape, int palette) => 'icon_${key}_${shape}_p$palette.png';
+
+// ------------------------------------------------------------ ZIP (saklı)
+
+final List<int> _crcTable = List<int>.generate(256, (n) {
+  var c = n;
+  for (var k = 0; k < 8; k++) {
+    c = (c & 1) != 0 ? 0xEDB88320 ^ (c >> 1) : c >> 1;
+  }
+  return c;
+});
+
+/// CRC-32 (ZIP/PNG).
+int crc32(List<int> data) {
+  var c = 0xFFFFFFFF;
+  for (final b in data) {
+    c = _crcTable[(c ^ b) & 0xFF] ^ (c >> 8);
+  }
+  return (c ^ 0xFFFFFFFF) & 0xFFFFFFFF;
+}
+
+/// Sıkıştırmasız (stored) ZIP: PNG zaten sıkıştırılmıştır. Tüm simgeler tek
+/// dosyada, sistemin "Farklı kaydet" penceresiyle kaydedilebilsin diye.
+List<int> storedZip(List<(String, List<int>)> files) {
+  final out = <int>[];
+  final central = <int>[];
+  void u16(List<int> b, int v) => b.addAll([v & 0xFF, (v >> 8) & 0xFF]);
+  void u32(List<int> b, int v) => b.addAll([v & 0xFF, (v >> 8) & 0xFF, (v >> 16) & 0xFF, (v >> 24) & 0xFF]);
+  for (final (name, data) in files) {
+    final n = utf8.encode(name);
+    final crc = crc32(data);
+    final offset = out.length;
+    u32(out, 0x04034b50);
+    u16(out, 20);
+    u16(out, 0x0800); // UTF-8 ad
+    u16(out, 0);
+    u16(out, 0);
+    u16(out, 0x21);
+    u32(out, crc);
+    u32(out, data.length);
+    u32(out, data.length);
+    u16(out, n.length);
+    u16(out, 0);
+    out.addAll(n);
+    out.addAll(data);
+    u32(central, 0x02014b50);
+    u16(central, 20);
+    u16(central, 20);
+    u16(central, 0x0800);
+    u16(central, 0);
+    u16(central, 0);
+    u16(central, 0x21);
+    u32(central, crc);
+    u32(central, data.length);
+    u32(central, data.length);
+    u16(central, n.length);
+    u16(central, 0);
+    u16(central, 0);
+    u16(central, 0);
+    u16(central, 0);
+    u32(central, 0);
+    u32(central, offset);
+    central.addAll(n);
+  }
+  final cdOffset = out.length;
+  out.addAll(central);
+  u32(out, 0x06054b50);
+  u16(out, 0);
+  u16(out, 0);
+  u16(out, files.length);
+  u16(out, files.length);
+  u32(out, central.length);
+  u32(out, cdOffset);
+  u16(out, 0);
+  return out;
+}
