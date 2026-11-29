@@ -14,4 +14,9 @@
     <string name="kisisel_w_countdown">ספירה לאחור</string>
     <string name="kisisel_w_note">הערה</string>
     <string name="kisisel_w_battery">סוללה</string>
+    <string name="kisisel_w_prayer">זמני תפילה וקיבלה</string>
+    <string name="kisisel_w_puzzle">חידת היום</string>
+    <string name="kisisel_w_habit">הרגל</string>
+    <string name="kisisel_w_tally">מונה</string>
+    <string name="kisisel_w_fx">שער חליפין</string>
 </resources>

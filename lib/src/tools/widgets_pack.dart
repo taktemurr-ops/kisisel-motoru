@@ -12,13 +12,19 @@ import 'dart:convert';
 import 'package:battery_plus/battery_plus.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
+import 'package:http/http.dart' as http;
 import 'package:studio_core/apps/apps.dart';
 
 import '../common.dart';
 import '../core.dart';
 import '../platform/native.dart';
+import '../prayer.dart' show qiblaBearing, prayerMethods;
+import '../widgets_ek6.dart';
 
-const List<String> kWidgetTypes = ['clock', 'date', 'countdown', 'note', 'battery'];
+const List<String> kWidgetTypes = ['clock', 'date', 'countdown', 'note', 'battery', 'prayer', 'puzzle', 'habit', 'tally', 'fx'];
+
+/// Kutucuğa dokununca araç içinde iş yapan türler (düzenleme uzun basışta).
+const Set<String> kTapTypes = {'puzzle', 'habit', 'tally'};
 
 class BoardItem {
   final String id;
@@ -27,10 +33,34 @@ class BoardItem {
   final String title;
   final String text;
   final DateTime? date;
-  const BoardItem({required this.id, required this.type, this.palette = 0, this.title = '', this.text = '', this.date});
 
-  Map<String, Object?> toJson() =>
-      {'id': id, 'type': type, 'palette': palette, 'title': title, 'text': text, 'date': date?.toIso8601String()};
+  /// Türe özgü durum: namaz {city, method}, bulmaca {solved: [gün]}, alışkanlık
+  /// {days: [gün]}, sayaç {count, ts}, döviz {base, quote, rate, asOf}.
+  final Map<String, Object?> extra;
+  const BoardItem({
+    required this.id,
+    required this.type,
+    this.palette = 0,
+    this.title = '',
+    this.text = '',
+    this.date,
+    this.extra = const {},
+  });
+
+  BoardItem withExtra(Map<String, Object?> e) =>
+      BoardItem(id: id, type: type, palette: palette, title: title, text: text, date: date, extra: {...extra, ...e});
+
+  List<String> strings(String k) => [for (final x in (extra[k] as List?) ?? const []) if (x is String) x];
+
+  Map<String, Object?> toJson() => {
+        'id': id,
+        'type': type,
+        'palette': palette,
+        'title': title,
+        'text': text,
+        'date': date?.toIso8601String(),
+        if (extra.isNotEmpty) 'extra': extra,
+      };
 
   static BoardItem? fromJson(Map<String, Object?> j) {
     final type = j['type'];
@@ -42,6 +72,7 @@ class BoardItem {
       title: j['title'] as String? ?? '',
       text: j['text'] as String? ?? '',
       date: j['date'] is String ? DateTime.tryParse(j['date'] as String) : null,
+      extra: j['extra'] is Map ? Map<String, Object?>.from(j['extra'] as Map) : const {},
     );
   }
 }
@@ -97,6 +128,46 @@ class BoardTile extends StatelessWidget {
               overflow: TextOverflow.ellipsis,
               textAlign: TextAlign.center,
               style: TextStyle(color: fg, fontSize: 20, fontWeight: FontWeight.w700)),
+        ];
+      case 'prayer':
+        final city = prayerCity(item.extra['city'] as String? ?? 'İstanbul');
+        final slots = prayerSchedule(now, city, item.extra['method'] as String? ?? 'diyanet', days: 1);
+        final names = Ls(t, 'pr_names');
+        body = slots.isEmpty
+            ? [small(city.name)]
+            : [
+                small('${names[slots.first.index]} · ${city.name}'),
+                big(loc.formatTimeOfDay(TimeOfDay.fromDateTime(slots.first.time), alwaysUse24HourFormat: true)),
+                small('${L(t, 'pr_qibla')} ${qiblaBearing(city.lat, city.lng).round()}°'),
+              ];
+      case 'puzzle':
+        final n = puzzleFor(now);
+        final solved = item.strings('solved');
+        body = [
+          small(L(t, 'w_puzzle')),
+          big(n.join('  ')),
+          small('${L(t, 'pz_streak')}: ${habitStreak(solved, now)}${solved.contains(dayKey(now)) ? ' ✓' : ''}'),
+        ];
+      case 'habit':
+        final days = item.strings('days');
+        final done = days.contains(dayKey(now));
+        body = [
+          small(item.title.isEmpty ? L(t, 'w_habit') : item.title),
+          big('${habitStreak(days, now)}'),
+          small('${L(t, 'pz_streak')} · ${L(t, done ? 'hb_today' : 'hb_todo')}'),
+        ];
+      case 'tally':
+        body = [
+          small(item.title.isEmpty ? L(t, 'w_tally') : item.title),
+          big('${(item.extra['count'] as num?)?.toInt() ?? 0}'),
+        ];
+      case 'fx':
+        final base = item.extra['base'] as String? ?? 'EUR', quote = item.extra['quote'] as String? ?? 'TRY';
+        final rate = (item.extra['rate'] as num?)?.toDouble();
+        body = [
+          small('1 $base'),
+          big(rate == null ? '…' : '${fxText(rate)} $quote'),
+          small(item.extra['asOf'] as String? ?? L(t, 'fx_none')),
         ];
       default:
         body = battery == null
@@ -171,8 +242,79 @@ class _WidgetPackState extends State<WidgetPackTool> {
         final pin = await KisiselNative.canPinWidgets();
         if (mounted) setState(() => _canPin = pin);
       }
+      await _syncTally();
+      await _refreshFx();
       await _pushNative();
     }();
+  }
+
+  /// Android widget'ında dokunarak artırılan sayaç değerini geri okur.
+  Future<void> _syncTally() async {
+    final it = _items.where((x) => x.type == 'tally').firstOrNull;
+    if (it == null) return;
+    final n = await KisiselNative.readWidget('w_tally');
+    if (n == null || !mounted) return;
+    final count = (n['count'] as num?)?.toInt(), ts = (n['ts'] as num?)?.toInt() ?? 0;
+    if (count != null && ts > ((it.extra['ts'] as num?)?.toInt() ?? 0)) {
+      _set([for (final x in _items) x.id == it.id ? x.withExtra({'count': count, 'ts': ts}) : x], push: false);
+    }
+  }
+
+  /// Döviz kutucukları için ECB günlük kurları (en çok 6 saatte bir).
+  Future<void> _refreshFx() async {
+    final fx = _items.where((x) => x.type == 'fx').toList();
+    if (fx.isEmpty) return;
+    final fresh = fx.every((x) => DateTime.now().millisecondsSinceEpoch - ((x.extra['fetched'] as num?)?.toInt() ?? 0) < 6 * 3600 * 1000);
+    if (fresh) return;
+    try {
+      final r = await http.get(Uri.parse(kEcbUrl)).timeout(const Duration(seconds: 8));
+      final p = r.statusCode == 200 ? parseEcb(r.body) : null;
+      if (p == null || !mounted) return;
+      final now = DateTime.now().millisecondsSinceEpoch;
+      _set([
+        for (final x in _items)
+          x.type == 'fx'
+              ? x.withExtra({
+                  'rate': crossRate(p.rates, x.extra['base'] as String? ?? 'EUR', x.extra['quote'] as String? ?? 'TRY'),
+                  'asOf': p.date,
+                  'fetched': now,
+                })
+              : x,
+      ], push: false);
+    } catch (_) {
+      // Çevrimdışı: son kur gösterilmeye devam eder.
+    }
+  }
+
+  /// Dokunma: bulmacayı çöz, alışkanlığı işaretle, sayacı artır; diğerleri düzenlenir.
+  Future<void> _tap(BoardItem it) async {
+    final today = dayKey(DateTime.now());
+    switch (it.type) {
+      case 'tally':
+        _set([
+          for (final x in _items)
+            x.id == it.id
+                ? x.withExtra({'count': ((x.extra['count'] as num?)?.toInt() ?? 0) + 1, 'ts': DateTime.now().millisecondsSinceEpoch})
+                : x,
+        ]);
+      case 'habit':
+        final days = it.strings('days');
+        final next = days.contains(today) ? [for (final d in days) if (d != today) d] : [...days, today];
+        // En çok son 400 gün tutulur.
+        next.sort();
+        _set([for (final x in _items) x.id == it.id ? x.withExtra({'days': next.length > 400 ? next.sublist(next.length - 400) : next}) : x]);
+      case 'puzzle':
+        if (it.strings('solved').contains(today)) {
+          ScaffoldMessenger.maybeOf(context)?.showSnackBar(SnackBar(content: Text(L(t, 'pz_ok'))));
+          return;
+        }
+        final ok = await solvePuzzleDialog(context, t, puzzleFor(DateTime.now()));
+        if (ok == true && mounted) {
+          _set([for (final x in _items) x.id == it.id ? x.withExtra({'solved': [...it.strings('solved'), today]}) : x]);
+        }
+      default:
+        await _edit(it);
+    }
   }
 
   /// Ana ekran widget'larına veri: her türün ilk kutucuğu.
@@ -192,6 +334,7 @@ class _WidgetPackState extends State<WidgetPackTool> {
         'passed': L(t, 'passed'),
         'pick': L(t, 'pick_date'),
         'label': L(t, 'w_$type'),
+        if (it != null) ...nativeExtra(t, it, DateTime.now()),
       });
     }
     return KisiselNative.pushWidgets(data);
@@ -216,16 +359,20 @@ class _WidgetPackState extends State<WidgetPackTool> {
     super.dispose();
   }
 
-  void _set(List<BoardItem> l) {
+  void _set(List<BoardItem> l, {bool push = true}) {
     setState(() => _items = l);
     t.store.writeList('board', [for (final x in l) x.toJson()]);
-    unawaited(_pushNative());
+    if (push) unawaited(_pushNative());
   }
 
   Future<void> _edit([BoardItem? e]) async {
     var type = e?.type ?? 'clock';
     var palette = e?.palette ?? 0;
     var date = e?.date ?? DateTime.now().add(const Duration(days: 30));
+    var city = e?.extra['city'] as String? ?? 'İstanbul';
+    var method = e?.extra['method'] as String? ?? 'diyanet';
+    var base = e?.extra['base'] as String? ?? 'EUR';
+    var quote = e?.extra['quote'] as String? ?? (t.lang == 'tr' ? 'TRY' : 'USD');
     final title = TextEditingController(text: e?.title ?? '');
     final text = TextEditingController(text: e?.text ?? '');
     final ok = await showDialog<bool>(
@@ -244,7 +391,30 @@ class _WidgetPackState extends State<WidgetPackTool> {
                   value: type,
                   onChanged: (k) => set(() => type = k),
                 ),
-                if (type == 'countdown' || type == 'note') AppTextField(controller: title, label: L(t, 'title')),
+                if (type == 'countdown' || type == 'note' || type == 'tally') AppTextField(controller: title, label: L(t, 'title')),
+                if (type == 'habit') AppTextField(controller: title, label: L(t, 'hb_name')),
+                if (type == 'prayer') ...[
+                  Pick<String>(
+                    label: L(t, 'pr_city'),
+                    values: [for (final c in kPrayerCities) c.name],
+                    text: (k) => k,
+                    value: city,
+                    onChanged: (k) => set(() => city = k),
+                  ),
+                  Pick<String>(
+                    label: L(t, 'pr_method'),
+                    values: [for (final m in prayerMethods) m.id],
+                    text: (k) => prayerMethods.firstWhere((m) => m.id == k).name,
+                    value: method,
+                    onChanged: (k) => set(() => method = k),
+                  ),
+                ],
+                if (type == 'puzzle') Text(L(t, 'pz_rule')),
+                if (type == 'fx') ...[
+                  Pick<String>(label: L(t, 'fx_base'), values: kFxCurrencies, text: (k) => k, value: base, onChanged: (k) => set(() => base = k)),
+                  Pick<String>(label: L(t, 'fx_quote'), values: kFxCurrencies, text: (k) => k, value: quote, onChanged: (k) => set(() => quote = k)),
+                  Text(L(t, 'fx_note'), style: const TextStyle(fontSize: 12)),
+                ],
                 if (type == 'countdown')
                   DateRow(label: L(t, 'pick_date'), value: date, onChanged: (x) => set(() => date = x), first: DateTime(2000)),
                 if (type == 'note') AppTextField(controller: text, label: L(t, 'note_text'), maxLines: 4),
@@ -274,8 +444,14 @@ class _WidgetPackState extends State<WidgetPackTool> {
         title: title.text.trim(),
         text: text.text.trim(),
         date: type == 'countdown' ? date : null,
+        extra: {
+          if (e != null && e.type == type) ...e.extra,
+          if (type == 'prayer') ...{'city': city, 'method': method},
+          if (type == 'fx') ...{'base': base, 'quote': quote, 'fetched': 0},
+        },
       );
       _set([for (final x in _items) x.id == n.id ? n : x, if (e == null) n]);
+      if (type == 'fx') unawaited(_refreshFx().then((_) => _pushNative()));
     }
     title.dispose();
     text.dispose();
@@ -303,7 +479,7 @@ class _WidgetPackState extends State<WidgetPackTool> {
           children: [
             for (final it in _items)
               GestureDetector(
-                onTap: () => _edit(it),
+                onTap: () => _tap(it),
                 onLongPress: () => _menu(it),
                 child: RepaintBoundary(
                   key: _keys.putIfAbsent(it.id, GlobalKey.new),
@@ -325,6 +501,8 @@ class _WidgetPackState extends State<WidgetPackTool> {
       context: context,
       builder: (c) => SafeArea(
         child: Column(mainAxisSize: MainAxisSize.min, children: [
+          if (kTapTypes.contains(it.type))
+            ListTile(leading: const Icon(Icons.edit_rounded), title: Text(L(t, 'edit')), onTap: () => Navigator.pop(c, 'edit')),
           if (_canPin)
             ListTile(leading: const Icon(Icons.add_to_home_screen_rounded), title: Text(L(t, 'add_home')), onTap: () => Navigator.pop(c, 'pin')),
           ListTile(leading: const Icon(Icons.download_rounded), title: Text(L(t, 'save_png')), onTap: () => Navigator.pop(c, 'png')),
@@ -334,6 +512,7 @@ class _WidgetPackState extends State<WidgetPackTool> {
     );
     if (!mounted) return;
     if (a == 'del') _set([for (final x in _items) if (x.id != it.id) x]);
+    if (a == 'edit') await _edit(it);
     if (a == 'pin') await _pin(it);
     if (a == 'png') {
       final png = await capturePng(_keys[it.id]!);
@@ -393,4 +572,108 @@ class _FullBoardState extends State<_FullBoard> {
       ),
     );
   }
+}
+
+/// Kur metni (büyüklüğe göre hane).
+String fxText(double v) => v >= 100 ? v.toStringAsFixed(1) : (v >= 1 ? v.toStringAsFixed(3) : v.toStringAsFixed(5));
+
+/// Yerel widget için ek alanlar: [sched] (zamanla değişen satırlar; yerel taraf
+/// şimdiki zamana uyanı gösterir), sayaç için count/ts.
+Map<String, Object?> nativeExtra(ToolContext t, BoardItem it, DateTime now) {
+  String hm(DateTime d) => '${d.hour.toString().padLeft(2, '0')}:${d.minute.toString().padLeft(2, '0')}';
+  switch (it.type) {
+    case 'prayer':
+      final city = prayerCity(it.extra['city'] as String? ?? 'İstanbul');
+      final names = Ls(t, 'pr_names');
+      final q = '${L(t, 'pr_qibla')} ${qiblaBearing(city.lat, city.lng).round()}°';
+      return {
+        'title': city.name,
+        'sched': [
+          for (final s in prayerSchedule(now, city, it.extra['method'] as String? ?? 'diyanet'))
+            {'t': s.at.millisecondsSinceEpoch, 'big': hm(s.time), 'small': '${names[s.index]} · $q'},
+        ],
+      };
+    case 'puzzle':
+      final solved = it.strings('solved');
+      final today = DateTime(now.year, now.month, now.day);
+      return {
+        'title': L(t, 'w_puzzle'),
+        'sched': [
+          for (var k = 0; k < 7; k++)
+            () {
+              final d = DateTime(today.year, today.month, today.day + k);
+              final streak = k <= 1 ? habitStreak(solved, d) : 0;
+              return {'t': d.millisecondsSinceEpoch, 'big': puzzleFor(d).join(' '), 'small': '${L(t, 'pz_streak')}: $streak'};
+            }(),
+        ],
+      };
+    case 'habit':
+      final days = it.strings('days');
+      final today = DateTime(now.year, now.month, now.day);
+      final tomorrow = DateTime(today.year, today.month, today.day + 1);
+      String line(DateTime d) => '${L(t, 'pz_streak')} · ${L(t, days.contains(dayKey(d)) ? 'hb_today' : 'hb_todo')}';
+      return {
+        'title': it.title.isEmpty ? L(t, 'w_habit') : it.title,
+        'sched': [
+          {'t': today.millisecondsSinceEpoch, 'big': '${habitStreak(days, today)}', 'small': line(today)},
+          {'t': tomorrow.millisecondsSinceEpoch, 'big': '${habitStreak(days, tomorrow)}', 'small': line(tomorrow)},
+        ],
+      };
+    case 'tally':
+      return {
+        'title': it.title.isEmpty ? L(t, 'w_tally') : it.title,
+        'count': (it.extra['count'] as num?)?.toInt() ?? 0,
+        'ts': (it.extra['ts'] as num?)?.toInt() ?? 0,
+      };
+    case 'fx':
+      final rate = (it.extra['rate'] as num?)?.toDouble();
+      final quote = it.extra['quote'] as String? ?? 'TRY';
+      return {
+        'title': '1 ${it.extra['base'] as String? ?? 'EUR'}',
+        'sched': [
+          {'t': 0, 'big': rate == null ? '…' : '${fxText(rate)} $quote', 'small': it.extra['asOf'] as String? ?? ''},
+        ],
+      };
+  }
+  return const {};
+}
+
+/// Günün 24 bulmacası çözüm penceresi.
+Future<bool?> solvePuzzleDialog(BuildContext context, ToolContext t, List<int> numbers) {
+  final c = TextEditingController();
+  String? err;
+  return showDialog<bool>(
+    context: context,
+    builder: (d) => StatefulBuilder(
+      builder: (d, set) => AlertDialog(
+        title: Text(numbers.join('   '), textAlign: TextAlign.center, style: const TextStyle(fontSize: 30, fontWeight: FontWeight.w900)),
+        content: Column(mainAxisSize: MainAxisSize.min, children: [
+          Text(L(t, 'pz_rule')),
+          const SizedBox(height: 8),
+          TextField(
+            key: const ValueKey('pz-answer'),
+            controller: c,
+            keyboardType: TextInputType.visiblePassword,
+            textDirection: TextDirection.ltr,
+            decoration: InputDecoration(hintText: L(t, 'pz_answer'), errorText: err),
+          ),
+        ]),
+        actions: [
+          TextButton(onPressed: () => Navigator.pop(d, false), child: Text(t.core('cancel'))),
+          FilledButton(
+            key: const ValueKey('pz-check'),
+            onPressed: () {
+              if (check24(c.text, numbers)) {
+                Navigator.pop(d, true);
+                ScaffoldMessenger.maybeOf(context)?.showSnackBar(SnackBar(content: Text(L(t, 'pz_ok'))));
+              } else {
+                set(() => err = L(t, 'pz_bad'));
+              }
+            },
+            child: Text(t.core('ok')),
+          ),
+        ],
+      ),
+    ),
+  );
 }

@@ -14,4 +14,9 @@
     <string name="kisisel_w_countdown">Đếm ngược</string>
     <string name="kisisel_w_note">Ghi chú</string>
     <string name="kisisel_w_battery">Pin</string>
+    <string name="kisisel_w_prayer">Giờ cầu nguyện và Qibla</string>
+    <string name="kisisel_w_puzzle">Câu đố hôm nay</string>
+    <string name="kisisel_w_habit">Thói quen</string>
+    <string name="kisisel_w_tally">Bộ đếm</string>
+    <string name="kisisel_w_fx">Tỷ giá</string>
 </resources>

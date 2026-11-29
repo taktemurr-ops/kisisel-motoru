@@ -14,4 +14,9 @@
     <string name="kisisel_w_countdown">Odpočet</string>
     <string name="kisisel_w_note">Poznámka</string>
     <string name="kisisel_w_battery">Baterie</string>
+    <string name="kisisel_w_prayer">Čas modlitby a kibla</string>
+    <string name="kisisel_w_puzzle">Hádanka dne</string>
+    <string name="kisisel_w_habit">Návyk</string>
+    <string name="kisisel_w_tally">Počítadlo</string>
+    <string name="kisisel_w_fx">Směnný kurz</string>
 </resources>

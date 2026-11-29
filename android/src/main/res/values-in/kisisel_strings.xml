@@ -14,4 +14,9 @@
     <string name="kisisel_w_countdown">Hitung mundur</string>
     <string name="kisisel_w_note">Catatan</string>
     <string name="kisisel_w_battery">Baterai</string>
+    <string name="kisisel_w_prayer">Waktu salat &amp; kiblat</string>
+    <string name="kisisel_w_puzzle">Teka-teki harian</string>
+    <string name="kisisel_w_habit">Kebiasaan</string>
+    <string name="kisisel_w_tally">Penghitung</string>
+    <string name="kisisel_w_fx">Kurs mata uang</string>
 </resources>

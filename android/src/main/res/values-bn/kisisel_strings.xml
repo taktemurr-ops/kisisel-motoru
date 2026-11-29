@@ -14,4 +14,9 @@
     <string name="kisisel_w_countdown">কাউন্টডাউন</string>
     <string name="kisisel_w_note">নোট</string>
     <string name="kisisel_w_battery">ব্যাটারি</string>
+    <string name="kisisel_w_prayer">নামাজের সময় ও কিবলা</string>
+    <string name="kisisel_w_puzzle">আজকের ধাঁধা</string>
+    <string name="kisisel_w_habit">অভ্যাস</string>
+    <string name="kisisel_w_tally">কাউন্টার</string>
+    <string name="kisisel_w_fx">বিনিময় হার</string>
 </resources>

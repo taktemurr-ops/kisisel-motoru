@@ -14,4 +14,9 @@
     <string name="kisisel_w_countdown">Conto alla rovescia</string>
     <string name="kisisel_w_note">Nota</string>
     <string name="kisisel_w_battery">Batteria</string>
+    <string name="kisisel_w_prayer">Orario preghiera e qibla</string>
+    <string name="kisisel_w_puzzle">Rompicapo del giorno</string>
+    <string name="kisisel_w_habit">Abitudine</string>
+    <string name="kisisel_w_tally">Contatore</string>
+    <string name="kisisel_w_fx">Tasso di cambio</string>
 </resources>

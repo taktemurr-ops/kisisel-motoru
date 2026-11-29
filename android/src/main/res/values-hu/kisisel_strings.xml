@@ -14,4 +14,9 @@
     <string name="kisisel_w_countdown">Visszaszámláló</string>
     <string name="kisisel_w_note">Jegyzet</string>
     <string name="kisisel_w_battery">Akkumulátor</string>
+    <string name="kisisel_w_prayer">Imaidő és kibla</string>
+    <string name="kisisel_w_puzzle">Napi fejtörő</string>
+    <string name="kisisel_w_habit">Szokás</string>
+    <string name="kisisel_w_tally">Számláló</string>
+    <string name="kisisel_w_fx">Árfolyam</string>
 </resources>

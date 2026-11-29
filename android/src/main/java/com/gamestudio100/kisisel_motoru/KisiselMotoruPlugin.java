@@ -39,7 +39,8 @@ public class KisiselMotoruPlugin implements FlutterPlugin, MethodChannel.MethodC
     private Context context;
 
     static final Class<?>[] WIDGETS = {
-        ClockWidget.class, DateWidget.class, CountdownWidget.class, NoteWidget.class, BatteryWidget.class
+        ClockWidget.class, DateWidget.class, CountdownWidget.class, NoteWidget.class, BatteryWidget.class,
+        PrayerWidget.class, PuzzleWidget.class, HabitWidget.class, TallyWidget.class, FxWidget.class
     };
 
     @Override
@@ -102,6 +103,11 @@ public class KisiselMotoruPlugin implements FlutterPlugin, MethodChannel.MethodC
             case "countdown": return CountdownWidget.class;
             case "note": return NoteWidget.class;
             case "battery": return BatteryWidget.class;
+            case "prayer": return PrayerWidget.class;
+            case "puzzle": return PuzzleWidget.class;
+            case "habit": return HabitWidget.class;
+            case "tally": return TallyWidget.class;
+            case "fx": return FxWidget.class;
             default: return null;
         }
     }

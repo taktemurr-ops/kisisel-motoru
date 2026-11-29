@@ -14,4 +14,9 @@
     <string name="kisisel_w_countdown">عد تنازلي</string>
     <string name="kisisel_w_note">ملاحظة</string>
     <string name="kisisel_w_battery">البطارية</string>
+    <string name="kisisel_w_prayer">مواقيت الصلاة والقبلة</string>
+    <string name="kisisel_w_puzzle">لغز اليوم</string>
+    <string name="kisisel_w_habit">عادة</string>
+    <string name="kisisel_w_tally">عدّاد</string>
+    <string name="kisisel_w_fx">سعر الصرف</string>
 </resources>

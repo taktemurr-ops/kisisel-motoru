@@ -14,4 +14,9 @@
     <string name="kisisel_w_countdown">Nedtelling</string>
     <string name="kisisel_w_note">Notat</string>
     <string name="kisisel_w_battery">Batteri</string>
+    <string name="kisisel_w_prayer">Bønnetid og qibla</string>
+    <string name="kisisel_w_puzzle">Dagens nøtt</string>
+    <string name="kisisel_w_habit">Vane</string>
+    <string name="kisisel_w_tally">Teller</string>
+    <string name="kisisel_w_fx">Valutakurs</string>
 </resources>

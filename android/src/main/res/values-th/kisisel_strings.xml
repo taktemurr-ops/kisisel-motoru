@@ -14,4 +14,9 @@
     <string name="kisisel_w_countdown">นับถอยหลัง</string>
     <string name="kisisel_w_note">โน้ต</string>
     <string name="kisisel_w_battery">แบตเตอรี่</string>
+    <string name="kisisel_w_prayer">เวลาละหมาดและกิบลัต</string>
+    <string name="kisisel_w_puzzle">ปริศนาประจำวัน</string>
+    <string name="kisisel_w_habit">นิสัย</string>
+    <string name="kisisel_w_tally">ตัวนับ</string>
+    <string name="kisisel_w_fx">อัตราแลกเปลี่ยน</string>
 </resources>

@@ -14,4 +14,9 @@
     <string name="kisisel_w_countdown">Aftellen</string>
     <string name="kisisel_w_note">Notitie</string>
     <string name="kisisel_w_battery">Batterij</string>
+    <string name="kisisel_w_prayer">Gebedstijd en qibla</string>
+    <string name="kisisel_w_puzzle">Puzzel van de dag</string>
+    <string name="kisisel_w_habit">Gewoonte</string>
+    <string name="kisisel_w_tally">Teller</string>
+    <string name="kisisel_w_fx">Wisselkoers</string>
 </resources>

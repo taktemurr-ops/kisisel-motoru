@@ -36,6 +36,28 @@ public abstract class KisiselWidgetProvider extends AppWidgetProvider {
         for (int id : ids) update(context, manager, id);
     }
 
+    /** Sayaç widget'ına dokunma (yalnız bu uygulamanın PendingIntent'i gönderir). */
+    static final String ACTION_TALLY = "com.gamestudio100.kisisel_motoru.TALLY_INC";
+
+    @Override
+    public void onReceive(Context context, Intent intent) {
+        if (ACTION_TALLY.equals(intent.getAction()) && "tally".equals(type())) {
+            SharedPreferences p = context.getSharedPreferences(HOME_WIDGET_PREFS, Context.MODE_PRIVATE);
+            JSONObject j = data(context, "tally");
+            try {
+                j.put("count", j.optInt("count", 0) + 1);
+                j.put("ts", System.currentTimeMillis());
+            } catch (Exception ignored) {
+            }
+            p.edit().putString("w_tally", j.toString()).apply();
+            AppWidgetManager m = AppWidgetManager.getInstance(context);
+            int[] ids = m.getAppWidgetIds(new android.content.ComponentName(context, getClass()));
+            onUpdate(context, m, ids);
+            return;
+        }
+        super.onReceive(context, intent);
+    }
+
     @Override
     public void onAppWidgetOptionsChanged(Context context, AppWidgetManager manager, int id, Bundle options) {
         update(context, manager, id);
@@ -81,7 +103,14 @@ public abstract class KisiselWidgetProvider extends AppWidgetProvider {
                 PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE);
             v.setOnClickPendingIntent(R.id.kw_root, pi);
         }
+        if ("tally".equals(t)) {
+            Intent inc = new Intent(context, getClass()).setAction(ACTION_TALLY);
+            PendingIntent pi = PendingIntent.getBroadcast(context, 1, inc,
+                PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE);
+            v.setOnClickPendingIntent(R.id.kw_root, pi);
+        }
         manager.updateAppWidget(id, v);
+        scheduleNext(context, t, j);
     }
 
     private static void show(RemoteViews v, int id, String text) {
@@ -124,6 +153,23 @@ public abstract class KisiselWidgetProvider extends AppWidgetProvider {
                 show(v, R.id.kw_big, text.isEmpty() ? "…" : text);
                 show(v, R.id.kw_small, "");
                 break;
+            case "tally":
+                show(v, R.id.kw_title, j.optString("title", ""));
+                v.setTextViewTextSize(R.id.kw_big, android.util.TypedValue.COMPLEX_UNIT_SP, 40);
+                show(v, R.id.kw_big, String.valueOf(j.optInt("count", 0)));
+                show(v, R.id.kw_small, "+1");
+                break;
+            case "prayer":
+            case "puzzle":
+            case "habit":
+            case "fx": {
+                JSONObject e = current(j);
+                show(v, R.id.kw_title, j.optString("title", ""));
+                v.setTextViewTextSize(R.id.kw_big, android.util.TypedValue.COMPLEX_UNIT_SP, "fx".equals(t) ? 24 : 30);
+                show(v, R.id.kw_big, e == null ? "…" : e.optString("big", "…"));
+                show(v, R.id.kw_small, e == null ? j.optString("label", "") : e.optString("small", ""));
+                break;
+            }
             default: {
                 BatteryManager bm = (BatteryManager) c.getSystemService(Context.BATTERY_SERVICE);
                 int level = bm == null ? -1 : bm.getIntProperty(BatteryManager.BATTERY_PROPERTY_CAPACITY);
@@ -132,6 +178,39 @@ public abstract class KisiselWidgetProvider extends AppWidgetProvider {
                 show(v, R.id.kw_small, "");
             }
         }
+    }
+
+    /** Çizelgeden şimdiki zamana uyan son satır ("t" ≤ şimdi). */
+    static JSONObject current(JSONObject j) {
+        org.json.JSONArray a = j.optJSONArray("sched");
+        if (a == null || a.length() == 0) return null;
+        long now = System.currentTimeMillis();
+        JSONObject best = a.optJSONObject(0);
+        for (int i = 0; i < a.length(); i++) {
+            JSONObject e = a.optJSONObject(i);
+            if (e != null && e.optLong("t", 0) <= now) best = e;
+        }
+        return best;
+    }
+
+    /** Çizelgede sıradaki değişim anında yenileme (kesin olmayan alarm; ek izin gerekmez). */
+    private void scheduleNext(Context c, String t, JSONObject j) {
+        org.json.JSONArray a = j.optJSONArray("sched");
+        if (a == null) return;
+        long now = System.currentTimeMillis(), next = Long.MAX_VALUE;
+        for (int i = 0; i < a.length(); i++) {
+            JSONObject e = a.optJSONObject(i);
+            long at = e == null ? 0 : e.optLong("t", 0);
+            if (at > now && at < next) next = at;
+        }
+        if (next == Long.MAX_VALUE) return;
+        android.app.AlarmManager am = (android.app.AlarmManager) c.getSystemService(Context.ALARM_SERVICE);
+        if (am == null) return;
+        Intent i = new Intent(c, getClass()).setAction(AppWidgetManager.ACTION_APPWIDGET_UPDATE);
+        i.putExtra(AppWidgetManager.EXTRA_APPWIDGET_IDS,
+            AppWidgetManager.getInstance(c).getAppWidgetIds(new android.content.ComponentName(c, getClass())));
+        PendingIntent pi = PendingIntent.getBroadcast(c, 2, i, PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE);
+        am.set(android.app.AlarmManager.RTC, next + 1000, pi);
     }
 
     /** Yuvarlak köşeli degrade arka plan (uygulamadaki kutucuk gibi). */

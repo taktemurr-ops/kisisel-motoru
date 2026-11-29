@@ -14,4 +14,9 @@
     <string name="kisisel_w_countdown">شمارش معکوس</string>
     <string name="kisisel_w_note">یادداشت</string>
     <string name="kisisel_w_battery">باتری</string>
+    <string name="kisisel_w_prayer">اوقات شرعی و قبله</string>
+    <string name="kisisel_w_puzzle">معمای روز</string>
+    <string name="kisisel_w_habit">عادت</string>
+    <string name="kisisel_w_tally">شمارنده</string>
+    <string name="kisisel_w_fx">نرخ ارز</string>
 </resources>

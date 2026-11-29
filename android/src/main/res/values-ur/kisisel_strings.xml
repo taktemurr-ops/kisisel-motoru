@@ -14,4 +14,9 @@
     <string name="kisisel_w_countdown">الٹی گنتی</string>
     <string name="kisisel_w_note">نوٹ</string>
     <string name="kisisel_w_battery">بیٹری</string>
+    <string name="kisisel_w_prayer">نماز کا وقت اور قبلہ</string>
+    <string name="kisisel_w_puzzle">آج کی پہیلی</string>
+    <string name="kisisel_w_habit">عادت</string>
+    <string name="kisisel_w_tally">کاؤنٹر</string>
+    <string name="kisisel_w_fx">شرحِ مبادلہ</string>
 </resources>

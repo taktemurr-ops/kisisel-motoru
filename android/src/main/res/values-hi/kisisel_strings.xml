@@ -14,4 +14,9 @@
     <string name="kisisel_w_countdown">उलटी गिनती</string>
     <string name="kisisel_w_note">नोट</string>
     <string name="kisisel_w_battery">बैटरी</string>
+    <string name="kisisel_w_prayer">नमाज़ का समय और क़िबला</string>
+    <string name="kisisel_w_puzzle">आज की पहेली</string>
+    <string name="kisisel_w_habit">आदत</string>
+    <string name="kisisel_w_tally">काउंटर</string>
+    <string name="kisisel_w_fx">विनिमय दर</string>
 </resources>

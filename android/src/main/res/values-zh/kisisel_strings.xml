@@ -14,4 +14,9 @@
     <string name="kisisel_w_countdown">倒计时</string>
     <string name="kisisel_w_note">便签</string>
     <string name="kisisel_w_battery">电量</string>
+    <string name="kisisel_w_prayer">礼拜时间与朝向</string>
+    <string name="kisisel_w_puzzle">每日谜题</string>
+    <string name="kisisel_w_habit">习惯</string>
+    <string name="kisisel_w_tally">计数器</string>
+    <string name="kisisel_w_fx">汇率</string>
 </resources>

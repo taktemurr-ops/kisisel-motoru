@@ -14,4 +14,9 @@
     <string name="kisisel_w_countdown">Geri sayım</string>
     <string name="kisisel_w_note">Not</string>
     <string name="kisisel_w_battery">Pil</string>
+    <string name="kisisel_w_prayer">Namaz vakti ve kıble</string>
+    <string name="kisisel_w_puzzle">Günün bulmacası</string>
+    <string name="kisisel_w_habit">Alışkanlık</string>
+    <string name="kisisel_w_tally">Sayaç</string>
+    <string name="kisisel_w_fx">Döviz kuru</string>
 </resources>

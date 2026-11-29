@@ -14,4 +14,9 @@
     <string name="kisisel_w_countdown">カウントダウン</string>
     <string name="kisisel_w_note">メモ</string>
     <string name="kisisel_w_battery">電池</string>
+    <string name="kisisel_w_prayer">礼拝時刻とキブラ</string>
+    <string name="kisisel_w_puzzle">今日のパズル</string>
+    <string name="kisisel_w_habit">習慣</string>
+    <string name="kisisel_w_tally">カウンター</string>
+    <string name="kisisel_w_fx">為替レート</string>
 </resources>

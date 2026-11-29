@@ -14,4 +14,9 @@
     <string name="kisisel_w_countdown">Зворотний відлік</string>
     <string name="kisisel_w_note">Нотатка</string>
     <string name="kisisel_w_battery">Батарея</string>
+    <string name="kisisel_w_prayer">Час намазу й кібла</string>
+    <string name="kisisel_w_puzzle">Головоломка дня</string>
+    <string name="kisisel_w_habit">Звичка</string>
+    <string name="kisisel_w_tally">Лічильник</string>
+    <string name="kisisel_w_fx">Курс валют</string>
 </resources>

@@ -14,4 +14,9 @@
     <string name="kisisel_w_countdown">Αντίστροφη μέτρηση</string>
     <string name="kisisel_w_note">Σημείωση</string>
     <string name="kisisel_w_battery">Μπαταρία</string>
+    <string name="kisisel_w_prayer">Ώρα προσευχής και κίμπλα</string>
+    <string name="kisisel_w_puzzle">Γρίφος της ημέρας</string>
+    <string name="kisisel_w_habit">Συνήθεια</string>
+    <string name="kisisel_w_tally">Μετρητής</string>
+    <string name="kisisel_w_fx">Ισοτιμία</string>
 </resources>

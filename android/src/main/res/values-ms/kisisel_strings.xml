@@ -14,4 +14,9 @@
     <string name="kisisel_w_countdown">Kiraan detik</string>
     <string name="kisisel_w_note">Nota</string>
     <string name="kisisel_w_battery">Bateri</string>
+    <string name="kisisel_w_prayer">Waktu solat &amp; kiblat</string>
+    <string name="kisisel_w_puzzle">Teka-teki harian</string>
+    <string name="kisisel_w_habit">Tabiat</string>
+    <string name="kisisel_w_tally">Pembilang</string>
+    <string name="kisisel_w_fx">Kadar tukaran</string>
 </resources>

@@ -9,6 +9,8 @@
 /// "HomeWidgetPreferences"; iOS'ta App Group) ve widget'lar yenilenir.
 library;
 
+import 'dart:convert';
+
 import 'dart:typed_data';
 
 import 'package:flutter/foundation.dart';
@@ -26,6 +28,11 @@ const Map<String, String> kWidgetProviders = {
   'countdown': '$kWidgetPackage.CountdownWidget',
   'note': '$kWidgetPackage.NoteWidget',
   'battery': '$kWidgetPackage.BatteryWidget',
+  'prayer': '$kWidgetPackage.PrayerWidget',
+  'puzzle': '$kWidgetPackage.PuzzleWidget',
+  'habit': '$kWidgetPackage.HabitWidget',
+  'tally': '$kWidgetPackage.TallyWidget',
+  'fx': '$kWidgetPackage.FxWidget',
 };
 
 /// iOS WidgetKit uzantısının App Group kimliği ve widget türleri
@@ -155,6 +162,21 @@ class KisiselNative {
 
   /// Bir widget türünü ana ekrana sabitleme isteği gönderir.
   static Future<bool> pinWidget(String type) async => await _call<bool>('pinWidget', {'type': type}) ?? false;
+
+  /// Widget verisini (JSON) geri okur; yoksa null. Sayaç widget'ı ana ekranda
+  /// dokunarak artırıldığında değer buradan uygulamaya döner.
+  static Future<Map<String, Object?>?> readWidget(String key) async {
+    if (!android && !ios) return null;
+    try {
+      if (ios) await HomeWidget.setAppGroupId(kIosAppGroup);
+      final raw = await HomeWidget.getWidgetData<String>(key);
+      if (raw == null) return null;
+      final j = jsonDecode(raw);
+      return j is Map ? Map<String, Object?>.from(j) : null;
+    } catch (_) {
+      return null;
+    }
+  }
 
   /// Widget verilerini yazar ve tüm widget'ları yeniler (home_widget).
   static Future<void> pushWidgets(Map<String, String> data) async {

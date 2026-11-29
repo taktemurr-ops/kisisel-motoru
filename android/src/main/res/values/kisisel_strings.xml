@@ -14,4 +14,9 @@
     <string name="kisisel_w_countdown">Countdown</string>
     <string name="kisisel_w_note">Note</string>
     <string name="kisisel_w_battery">Battery</string>
+    <string name="kisisel_w_prayer">Prayer time &amp; qibla</string>
+    <string name="kisisel_w_puzzle">Daily puzzle</string>
+    <string name="kisisel_w_habit">Habit</string>
+    <string name="kisisel_w_tally">Tally counter</string>
+    <string name="kisisel_w_fx">Exchange rate</string>
 </resources>

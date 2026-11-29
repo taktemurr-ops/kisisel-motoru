@@ -134,5 +134,25 @@
             <intent-filter><action android:name="android.appwidget.action.APPWIDGET_UPDATE" /></intent-filter>
             <meta-data android:name="android.appwidget.provider" android:resource="@xml/kisisel_widget_battery" />
         </receiver>
+        <receiver android:name="com.gamestudio100.kisisel_motoru.PrayerWidget" android:label="@string/kisisel_w_prayer" android:enabled="false" android:exported="true">
+            <intent-filter><action android:name="android.appwidget.action.APPWIDGET_UPDATE" /></intent-filter>
+            <meta-data android:name="android.appwidget.provider" android:resource="@xml/kisisel_widget_prayer" />
+        </receiver>
+        <receiver android:name="com.gamestudio100.kisisel_motoru.PuzzleWidget" android:label="@string/kisisel_w_puzzle" android:enabled="false" android:exported="true">
+            <intent-filter><action android:name="android.appwidget.action.APPWIDGET_UPDATE" /></intent-filter>
+            <meta-data android:name="android.appwidget.provider" android:resource="@xml/kisisel_widget_puzzle" />
+        </receiver>
+        <receiver android:name="com.gamestudio100.kisisel_motoru.HabitWidget" android:label="@string/kisisel_w_habit" android:enabled="false" android:exported="true">
+            <intent-filter><action android:name="android.appwidget.action.APPWIDGET_UPDATE" /></intent-filter>
+            <meta-data android:name="android.appwidget.provider" android:resource="@xml/kisisel_widget_habit" />
+        </receiver>
+        <receiver android:name="com.gamestudio100.kisisel_motoru.TallyWidget" android:label="@string/kisisel_w_tally" android:enabled="false" android:exported="true">
+            <intent-filter><action android:name="android.appwidget.action.APPWIDGET_UPDATE" /></intent-filter>
+            <meta-data android:name="android.appwidget.provider" android:resource="@xml/kisisel_widget_tally" />
+        </receiver>
+        <receiver android:name="com.gamestudio100.kisisel_motoru.FxWidget" android:label="@string/kisisel_w_fx" android:enabled="false" android:exported="true">
+            <intent-filter><action android:name="android.appwidget.action.APPWIDGET_UPDATE" /></intent-filter>
+            <meta-data android:name="android.appwidget.provider" android:resource="@xml/kisisel_widget_fx" />
+        </receiver>
     </application>
 </manifest>

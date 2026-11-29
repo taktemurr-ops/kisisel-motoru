@@ -14,4 +14,9 @@
     <string name="kisisel_w_countdown">Odliczanie</string>
     <string name="kisisel_w_note">Notatka</string>
     <string name="kisisel_w_battery">Bateria</string>
+    <string name="kisisel_w_prayer">Pora modlitwy i kibla</string>
+    <string name="kisisel_w_puzzle">Zagadka dnia</string>
+    <string name="kisisel_w_habit">Nawyk</string>
+    <string name="kisisel_w_tally">Licznik</string>
+    <string name="kisisel_w_fx">Kurs walut</string>
 </resources>
