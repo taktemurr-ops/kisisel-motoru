@@ -97,6 +97,8 @@ void main() {
       ),
     ));
     await tester.pump(const Duration(milliseconds: 300));
+    // Pil eklentisi testte yok; okuma 2 sn zaman aşımıyla düşer.
+    await tester.pump(const Duration(seconds: 3));
   }
 
   final board = <Map<String, Object?>>[
