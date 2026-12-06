@@ -7,6 +7,8 @@ library;
 import 'dart:convert';
 import 'dart:math' as math;
 
+import 'core.dart' show kDefaultPalette;
+
 // ============================================================ renkler
 
 /// ARGB → (ton 0–360, doygunluk 0–1, açıklık 0–1).
@@ -392,7 +394,7 @@ class EdgePrefs {
   const EdgePrefs({
     this.enabled = false,
     this.style = EdgeStyle.flow,
-    this.palette = 0,
+    this.palette = kDefaultPalette,
     this.thickness = 6,
     this.radius = 32,
     this.seconds = 5,
@@ -407,7 +409,7 @@ class EdgePrefs {
   static EdgePrefs fromJson(Map<String, Object?> j) => EdgePrefs(
         enabled: j['enabled'] == true,
         style: EdgeStyle.values.firstWhere((e) => e.name == j['style'], orElse: () => EdgeStyle.flow),
-        palette: ((j['palette'] as num?)?.toInt() ?? 0),
+        palette: ((j['palette'] as num?)?.toInt() ?? kDefaultPalette),
         thickness: ((j['thickness'] as num?)?.toDouble() ?? 6).clamp(2.0, 16.0).toDouble(),
         radius: ((j['radius'] as num?)?.toDouble() ?? 32).clamp(0.0, 60.0).toDouble(),
         seconds: ((j['seconds'] as num?)?.toDouble() ?? 5).clamp(2.0, 15.0).toDouble(),
@@ -443,7 +445,7 @@ class ChargePrefs {
   final bool percent, clock, closeOnUnplug;
   const ChargePrefs({
     this.style = ChargeStyle.liquid,
-    this.palette = 0,
+    this.palette = kDefaultPalette,
     this.percent = true,
     this.clock = true,
     this.closeOnUnplug = false,
@@ -455,7 +457,7 @@ class ChargePrefs {
 
   static ChargePrefs fromJson(Map<String, Object?> j) => ChargePrefs(
         style: ChargeStyle.values.firstWhere((e) => e.name == j['style'], orElse: () => ChargeStyle.liquid),
-        palette: ((j['palette'] as num?)?.toInt() ?? 0),
+        palette: ((j['palette'] as num?)?.toInt() ?? kDefaultPalette),
         percent: j['percent'] != false,
         clock: j['clock'] != false,
         closeOnUnplug: j['closeOnUnplug'] == true,

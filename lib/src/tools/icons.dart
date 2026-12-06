@@ -249,7 +249,7 @@ class IconPackTool extends StatefulWidget {
 class _IconPackState extends State<IconPackTool> {
   ToolContext get t => widget.t;
   String _shape = kIconShapes.first;
-  int _palette = 0;
+  int _palette = kDefaultPalette;
   bool _extras = false;
   bool _busy = false;
 
@@ -262,9 +262,9 @@ class _IconPackState extends State<IconPackTool> {
       if (!mounted) return;
       setState(() {
         _shape = kIconShapes.contains(m['shape']) ? m['shape'] as String : _shape;
-        _palette = ((m['palette'] as num?)?.toInt() ?? 0).clamp(0, kPalettes.length - 1);
+        _palette = ((m['palette'] as num?)?.toInt() ?? kDefaultPalette).clamp(0, kPalettes.length - 1);
         _extras = ex;
-        if (!_extras && _palette >= kFreePalettes) _palette = 0;
+        if (!_extras && _palette >= kFreePalettes) _palette = kDefaultPalette;
       });
     }();
   }

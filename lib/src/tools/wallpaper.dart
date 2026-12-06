@@ -209,7 +209,7 @@ class WallpaperTool extends StatefulWidget {
 class _WallpaperState extends State<WallpaperTool> {
   ToolContext get t => widget.t;
   String _scene = kScenes.first;
-  int _palette = 0;
+  int _palette = kDefaultPalette;
   double _speed = 1;
   bool _extras = false;
 
@@ -222,12 +222,12 @@ class _WallpaperState extends State<WallpaperTool> {
       if (!mounted) return;
       setState(() {
         _scene = kScenes.contains(m['scene']) ? m['scene'] as String : _scene;
-        _palette = ((m['palette'] as num?)?.toInt() ?? 0).clamp(0, kPalettes.length - 1);
+        _palette = ((m['palette'] as num?)?.toInt() ?? kDefaultPalette).clamp(0, kPalettes.length - 1);
         _speed = ((m['speed'] as num?)?.toDouble() ?? 1.0).clamp(0.2, 3.0);
         _extras = ex;
         if (!_extras && (kScenes.indexOf(_scene) >= kFreeScenes || _palette >= kFreePalettes)) {
           _scene = kScenes.first;
-          _palette = 0;
+          _palette = kDefaultPalette;
         }
       });
       if (KisiselNative.android) {

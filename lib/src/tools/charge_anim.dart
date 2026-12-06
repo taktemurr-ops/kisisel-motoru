@@ -226,7 +226,7 @@ class _ChargeAnimState extends State<ChargeAnimTool> {
       setState(() {
         _p = ChargePrefs.fromJson(m);
         _extras = ex;
-        if (!_extras && _p.palette >= kFreePalettes) _p = _p.copy(palette: 0);
+        if (!_extras && _p.palette >= kFreePalettes) _p = _p.copy(palette: kDefaultPalette);
       });
       if (KisiselNative.android) {
         await KisiselNative.enable(NativeFeature.chargeDream);

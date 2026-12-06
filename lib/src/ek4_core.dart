@@ -28,7 +28,7 @@ class IslandPrefs {
     this.height = 34,
     this.offset = 10,
     this.seconds = 4,
-    this.palette = 0,
+    this.palette = kDefaultPalette,
   });
 
   Map<String, Object?> toJson() => {
@@ -99,7 +99,7 @@ class AodPrefs {
     this.shift = true,
     this.dim = 0.3,
     this.stopBelow = 20,
-    this.palette = 0,
+    this.palette = kDefaultPalette,
     this.note = '',
   });
 
@@ -198,7 +198,7 @@ class CallFlashPrefs {
     this.pattern = FlashPattern.steady,
     this.speed = 1,
     this.minBattery = 15,
-    this.palette = 0,
+    this.palette = kDefaultPalette,
   });
 
   Map<String, Object?> toJson() => {

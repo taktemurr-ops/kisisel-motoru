@@ -134,7 +134,7 @@ class _EdgeLightState extends State<EdgeLightTool> with WidgetsBindingObserver {
       setState(() {
         _p = EdgePrefs.fromJson(m);
         _extras = ex;
-        if (!_extras && _p.palette >= kFreePalettes) _p = _p.copy(palette: 0);
+        if (!_extras && _p.palette >= kFreePalettes) _p = _p.copy(palette: kDefaultPalette);
       });
       if (KisiselNative.android) {
         await KisiselNative.enable(NativeFeature.edge);

@@ -18,6 +18,10 @@ const List<List<int>> kPalettes = [
   [0xFF101830, 0xFF283C64, 0xFFB794F4, 0xFF90CDF4, 0xFFFBB6CE], // lavanta
 ];
 
+/// Varsayılan palet: gün batımı (merkez tasarımındaki parlak sahne; ilk
+/// açılışta koyu gece denizi yerine).
+const int kDefaultPalette = 1;
+
 /// Ücretsiz paletler (diğerleri ödüllü reklamla günlük ya da Premium ile açılır).
 const int kFreePalettes = 3;
 

@@ -40,7 +40,7 @@ class BoardItem {
   const BoardItem({
     required this.id,
     required this.type,
-    this.palette = 0,
+    this.palette = kDefaultPalette,
     this.title = '',
     this.text = '',
     this.date,
@@ -68,7 +68,7 @@ class BoardItem {
     return BoardItem(
       id: j['id'] as String,
       type: type,
-      palette: ((j['palette'] as num?)?.toInt() ?? 0).clamp(0, kPalettes.length - 1),
+      palette: ((j['palette'] as num?)?.toInt() ?? kDefaultPalette).clamp(0, kPalettes.length - 1),
       title: j['title'] as String? ?? '',
       text: j['text'] as String? ?? '',
       date: j['date'] is String ? DateTime.tryParse(j['date'] as String) : null,

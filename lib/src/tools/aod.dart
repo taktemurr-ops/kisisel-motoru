@@ -169,7 +169,7 @@ class _AodState extends State<AodTool> {
         _p = AodPrefs.fromJson(m);
         _extras = ex;
         _alarm = alarm;
-        if (!_extras && _p.palette >= kFreePalettes) _p = _p.copy(palette: 0);
+        if (!_extras && _p.palette >= kFreePalettes) _p = _p.copy(palette: kDefaultPalette);
         _note.text = _p.note;
       });
       if (KisiselNative.android) {

@@ -32,7 +32,7 @@ class ClockPrefs {
     this.battery = true,
     this.night = false,
     this.onlyCharging = true,
-    this.palette = 0,
+    this.palette = kDefaultPalette,
     this.dim = 0.0,
   });
 
@@ -48,7 +48,7 @@ class ClockPrefs {
         battery: j['battery'] != false,
         night: j['night'] == true,
         onlyCharging: j['onlyCharging'] != false,
-        palette: ((j['palette'] as num?)?.toInt() ?? 0).clamp(0, kPalettes.length - 1),
+        palette: ((j['palette'] as num?)?.toInt() ?? kDefaultPalette).clamp(0, kPalettes.length - 1),
         dim: ((j['dim'] as num?)?.toDouble() ?? 0.0).clamp(0.0, 0.8),
       );
 
@@ -182,7 +182,7 @@ class _ChargeClockState extends State<ChargeClockTool> {
       setState(() {
         _p = ClockPrefs.fromJson(m);
         _extras = ex;
-        if (!_extras && _p.palette >= kFreePalettes) _p = _p.copy(palette: 0);
+        if (!_extras && _p.palette >= kFreePalettes) _p = _p.copy(palette: kDefaultPalette);
       });
       if (KisiselNative.android) {
         await KisiselNative.enable(NativeFeature.dream);
