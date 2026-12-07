@@ -38,7 +38,6 @@ class _FancyTextState extends State<FancyTextTool> {
   final TextEditingController _text = TextEditingController();
   int _tab = 0;
   String _set = 'star';
-  List<String> _recent = [];
   bool _extras = false;
 
   @override
@@ -52,7 +51,6 @@ class _FancyTextState extends State<FancyTextTool> {
       setState(() {
         _extras = ex;
         if (m['text'] is String && (m['text'] as String).isNotEmpty) _text.text = m['text'] as String;
-        if (m['recent'] is List) _recent = (m['recent'] as List).whereType<String>().toList();
       });
     }();
   }
@@ -63,25 +61,18 @@ class _FancyTextState extends State<FancyTextTool> {
     super.dispose();
   }
 
-  void _persist() => t.store.writeMap('fancy', {'text': _text.text, 'recent': _recent});
+  void _persist() => t.store.writeMap('fancy', {'text': _text.text});
 
-  void _copy(String s, {bool symbol = false}) {
+  void _copy(String s) {
     Clipboard.setData(ClipboardData(text: s));
     ScaffoldMessenger.maybeOf(context)?.showSnackBar(SnackBar(content: Text('${t.tx('copied')}  $s'), duration: const Duration(seconds: 1)));
-    if (symbol) {
-      setState(() {
-        _recent.remove(s);
-        _recent.insert(0, s);
-        if (_recent.length > 24) _recent = _recent.sublist(0, 24);
-      });
-    }
     _persist();
   }
 
   /// Seçilen sembolü metnin sonuna ekler.
   void _append(String s) {
     _text.text = '${_text.text}$s';
-    _copy(s, symbol: true);
+    _copy(s);
   }
 
   Widget _resultTile(String s, {bool locked = false}) => Card(
@@ -110,10 +101,6 @@ class _FancyTextState extends State<FancyTextTool> {
           _resultTile(decorate(text, i), locked: i >= kFreeDecorations && !_extras),
         if (!_extras) UnlockButton(t: t, onUnlocked: () => setState(() => _extras = true)),
       ] else ...[
-        if (_recent.isNotEmpty) ...[
-          AppHeading(t.tx('recent'), icon: Icons.history_rounded),
-          _grid(_recent),
-        ],
         Padding(
           padding: const EdgeInsets.symmetric(vertical: 8),
           child: Wrap(spacing: 6, runSpacing: 6, children: [
@@ -136,7 +123,7 @@ class _FancyTextState extends State<FancyTextTool> {
           InkWell(
             borderRadius: BorderRadius.circular(10),
             onTap: () => _append(s),
-            onLongPress: () => _copy(s, symbol: true),
+            onLongPress: () => _copy(s),
             child: Container(
               constraints: const BoxConstraints(minWidth: 46, minHeight: 46),
               alignment: Alignment.center,
