@@ -116,8 +116,8 @@ class BoardTile extends StatelessWidget {
           final c = countdown(now, d);
           body = [
             small(item.title.isEmpty ? L(t, 'countdown') : item.title),
-            big(c.$1 < 0 ? L(t, 'passed') : '${c.$1}'),
-            if (c.$1 >= 0) small('${L(t, 'days')} · ${c.$2} ${L(t, 'hours_short')} ${c.$3} ${L(t, 'minutes_short')}'),
+            big(c.$1 < 0 ? Lcap(t, 'passed') : '${c.$1}'),
+            if (c.$1 >= 0) small('${Lcap(t, 'days')} · ${c.$2} ${L(t, 'hours_short')} ${c.$3} ${L(t, 'minutes_short')}'),
           ];
         }
       case 'note':
@@ -329,9 +329,9 @@ class _WidgetPackState extends State<WidgetPackTool> {
         'title': it?.title ?? '',
         'text': it?.text ?? '',
         'date': it?.date?.millisecondsSinceEpoch ?? 0,
-        'days': L(t, 'days'),
+        'days': Lcap(t, 'days'),
         'hours': L(t, 'hours_short'),
-        'passed': L(t, 'passed'),
+        'passed': Lcap(t, 'passed'),
         'pick': L(t, 'pick_date'),
         'label': L(t, 'w_$type'),
         if (it != null) ...nativeExtra(t, it, DateTime.now()),
